@@ -4,6 +4,8 @@
 
 const path = require('path');
 const express = require('express');
+const dotenv = require('dotenv');
+dotenv.config();
 
 //////////////////////////
 // Constants
@@ -17,9 +19,29 @@ const app = express();
 // Middleware/Controllers
 //////////////////////////
 
+const serveGif = async (req, res, next) => {
+    try {
+        const url = `https://api.giphy.com/v1/gifs/trending?limit=3&rating=g&api_key=${process.env.API_KEY}`
+        const response = await fetch(url)
+        if (!response.ok) {
+            throw Error(`Fetch failed. ${response.status} ${response.statusText}`)
+        } 
+        const responseData = await response.json()
+        
+        res.send(responseData)
+    }
+    catch(error) {
+        res.status(503).send(error)
+    }
+}
+
+
+
+
 const serveStatic = express.static(pathToFrontend);
 
 app.use(serveStatic);
+app.get('/api/gifs', serveGif)
 
 //////////////////////////
 // Listener
